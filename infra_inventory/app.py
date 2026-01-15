@@ -62,8 +62,15 @@ def load_websites():
     if os.path.exists('websites.json'):
         try:
             with open('websites.json') as f:
-                websites_data = json.load(f)
-            logger.info("Loaded websites data from JSON file")
+                raw_data = json.load(f)
+            # Deduplicate by URL
+            seen_urls = set()
+            websites_data = []
+            for site in raw_data:
+                if site['url'] not in seen_urls:
+                    seen_urls.add(site['url'])
+                    websites_data.append(site)
+            logger.info("Loaded %d unique websites from JSON file (deduplicated from %d)", len(websites_data), len(raw_data))
         except Exception as e:
             logger.error(f"Error loading websites from JSON file: {e}")
             websites_data = []
